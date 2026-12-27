@@ -8,4 +8,6 @@
     <string name="titre_connexion">Connexion</string>
     <string name="bouton_se_connecter">Se connecter</string>
     <string name="lien_inscription">Pas encore de compte ? Créer un compte</string>
+    <string name="titre_peripheriques">Mes périphériques</string>
+    <string name="bouton_deconnexion">Déconnexion</string>
 </resources>
