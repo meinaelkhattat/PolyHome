@@ -40,6 +40,7 @@ dependencies {
     implementation(libs.material)
     testImplementation(libs.junit)
     implementation("com.google.code.gson:gson:2.10.1")
+    implementation("androidx.datastore:datastore-preferences:1.0.0")
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
 }

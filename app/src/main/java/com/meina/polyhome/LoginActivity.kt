@@ -9,8 +9,13 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 
 class LoginActivity : AppCompatActivity() {
+
+    // Portée dans laquelle on lance la lecture et l'écriture du token
+    private val mainScope = MainScope()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -20,6 +25,18 @@ class LoginActivity : AppCompatActivity() {
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
+        }
+
+        verifierTokenEnregistre()
+    }
+
+    // Si un token est déjà enregistré, l'utilisateur est déjà connecté
+    private fun verifierTokenEnregistre() {
+        mainScope.launch {
+            val token = TokenStorage(this@LoginActivity).read()
+            if (token != null) {
+                ouvrirAccueil(token)
+            }
         }
     }
 
@@ -42,23 +59,32 @@ class LoginActivity : AppCompatActivity() {
         )
     }
 
-    // Ouvre l'écran d'accueil si la connexion a réussi, sinon affiche l'erreur
+    // Enregistre le token et ouvre l'accueil si la connexion a réussi, sinon affiche l'erreur
     private fun loginSuccess(responseCode: Int, tokenData: TokenData?) {
         runOnUiThread {
-            if (responseCode == 200 && tokenData != null) {
-                val intent = Intent(this, DevicesActivity::class.java)
-                intent.putExtra("token", tokenData.token)
-                startActivity(intent)
-                // On ferme la connexion pour que le bouton retour ne revienne pas dessus
-                finish()
-            } else if (responseCode == 404) {
-                Toast.makeText(this, "Login ou mot de passe incorrect", Toast.LENGTH_SHORT).show()
-            } else if (responseCode == 400) {
-                Toast.makeText(this, "Données incorrectes", Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(this, "Erreur serveur, réessayez plus tard", Toast.LENGTH_SHORT).show()
+            when (responseCode) {
+                200 -> {
+                    if (tokenData != null) {
+                        mainScope.launch {
+                            TokenStorage(this@LoginActivity).write(tokenData.token)
+                            ouvrirAccueil(tokenData.token)
+                        }
+                    }
+                }
+                404 -> Toast.makeText(this, "Login ou mot de passe incorrect", Toast.LENGTH_SHORT).show()
+                400 -> Toast.makeText(this, "Données incorrectes", Toast.LENGTH_SHORT).show()
+                else -> Toast.makeText(this, "Erreur serveur, réessayez plus tard", Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    // Ouvre l'écran d'accueil avec le token et ferme la connexion
+    private fun ouvrirAccueil(token: String) {
+        val intent = Intent(this, DevicesActivity::class.java)
+        intent.putExtra("token", token)
+        startActivity(intent)
+        // On ferme la connexion pour que le bouton retour ne revienne pas dessus
+        finish()
     }
 
     // Ouvre l'écran de création de compte
