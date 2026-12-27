@@ -46,15 +46,14 @@ class RegisterActivity : AppCompatActivity() {
     private fun registerSuccess(responseCode: Int) {
         // La réponse arrive hors du thread principal, or seul lui peut modifier l'écran
         runOnUiThread {
-            if (responseCode == 200) {
-                Toast.makeText(this, "Compte créé !", Toast.LENGTH_SHORT).show()
-                finish()
-            } else if (responseCode == 409) {
-                Toast.makeText(this, "Ce login est déjà utilisé", Toast.LENGTH_SHORT).show()
-            } else if (responseCode == 400) {
-                Toast.makeText(this, "Données incorrectes", Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(this, "Erreur serveur, réessayez plus tard", Toast.LENGTH_SHORT).show()
+            when (responseCode) {
+                200 -> {
+                    Toast.makeText(this, "Compte créé !", Toast.LENGTH_SHORT).show()
+                    finish()
+                }
+                409 -> Toast.makeText(this, "Ce login est déjà utilisé", Toast.LENGTH_SHORT).show()
+                400 -> Toast.makeText(this, "Données incorrectes", Toast.LENGTH_SHORT).show()
+                else -> Toast.makeText(this, "Erreur serveur, réessayez plus tard", Toast.LENGTH_SHORT).show()
             }
         }
     }
