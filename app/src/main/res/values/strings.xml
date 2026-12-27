@@ -5,4 +5,7 @@
     <string name="indice_mot_de_passe">Mot de passe</string>
     <string name="bouton_creer_compte">Créer mon compte</string>
     <string name="msg_champs_vides">Veuillez remplir tous les champs</string>
+    <string name="titre_connexion">Connexion</string>
+    <string name="bouton_se_connecter">Se connecter</string>
+    <string name="lien_inscription">Pas encore de compte ? Créer un compte</string>
 </resources>
