@@ -8,7 +8,7 @@ Elle permet de créer un compte, de se connecter et de piloter les équipements 
 | Membre | Partie réalisée |
 |---|---|
 | Meina EL KHATTAT | Mise en place du projet, compte utilisateur (création de compte, connexion, mémorisation du token, déconnexion) |
-| Ahmad ITANY | Maison et périphériques (liste des périphériques, envoi des commandes) |
+| Ahmad ITANI | Maison et périphériques (liste des périphériques, envoi des commandes) |
 
 ## Lancer le projet
 
