@@ -7,6 +7,7 @@ import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -48,6 +49,11 @@ class DevicesActivity : AppCompatActivity() {
     private fun initDevicesListView() {
         adapter = DeviceAdapter(this, devices)
         findViewById<ListView>(R.id.listePeripheriques).adapter = adapter
+
+        // Un clic sur un périphérique ouvre la liste de ses commandes
+        findViewById<ListView>(R.id.listePeripheriques).setOnItemClickListener { _, _, position, _ ->
+            showCommands(devices[position])
+        }
     }
 
     // Demande au serveur la liste des maisons de l'utilisateur
@@ -94,6 +100,58 @@ class DevicesActivity : AppCompatActivity() {
                 adapter.notifyDataSetChanged()
             } else {
                 Toast.makeText(this, "Impossible de récupérer les périphériques", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    // Affiche une boîte de dialogue avec les commandes disponibles du périphérique
+    private fun showCommands(device: DeviceData) {
+        val labels = ArrayList<String>()
+        for (command in device.availableCommands) {
+            labels.add(commandeEnFrancais(command))
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle(device.id)
+            .setItems(labels.toTypedArray()) { _, which ->
+                sendCommand(device.id, device.availableCommands[which])
+            }
+            .setNegativeButton("Annuler", null)
+            .show()
+    }
+
+    // Traduit la commande renvoyée par le serveur pour l'afficher à l'utilisateur
+    private fun commandeEnFrancais(command: String): String {
+        return when (command) {
+            "OPEN" -> "Ouvrir"
+            "CLOSE" -> "Fermer"
+            "STOP" -> "Arrêter"
+            "TURN ON" -> "Allumer"
+            "TURN OFF" -> "Éteindre"
+            else -> command
+        }
+    }
+
+    // Envoie la commande choisie au périphérique
+    private fun sendCommand(deviceId: String, command: String) {
+        // Une adresse web ne peut pas contenir d'espace : on le remplace par %20
+        val deviceIdUrl = deviceId.replace(" ", "%20")
+        Api().post<CommandData>(
+            "https://polyhome.lesmoulinsdudev.com/api/houses/$houseId/devices/$deviceIdUrl/command",
+            CommandData(command),
+            ::sendCommandSuccess,
+            token
+        )
+    }
+
+    // Prévient l'utilisateur du résultat puis recharge la liste pour afficher le nouvel état
+    private fun sendCommandSuccess(responseCode: Int) {
+        runOnUiThread {
+            if (responseCode == 200) {
+                Toast.makeText(this, "Commande envoyée", Toast.LENGTH_SHORT).show()
+                loadDevices()
+            } else {
+                Toast.makeText(this, "La commande n'a pas pu être envoyée", Toast.LENGTH_SHORT).show()
             }
         }
     }
