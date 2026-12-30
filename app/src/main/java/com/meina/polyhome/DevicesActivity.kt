@@ -3,6 +3,7 @@ package com.meina.polyhome
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -22,6 +23,11 @@ class DevicesActivity : AppCompatActivity() {
     // Numéro de la maison de l'utilisateur, connu après la réponse du serveur
     private var houseId: Int = 0
 
+    // Périphériques affichés dans la liste
+    private val devices: ArrayList<DeviceData> = ArrayList()
+
+    private lateinit var adapter: DeviceAdapter
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -34,7 +40,14 @@ class DevicesActivity : AppCompatActivity() {
 
         token = intent.getStringExtra("token") ?: ""
 
+        initDevicesListView()
         loadHouses()
+    }
+
+    // Indique à la ListView quel adaptateur utiliser et avec quelles données
+    private fun initDevicesListView() {
+        adapter = DeviceAdapter(this, devices)
+        findViewById<ListView>(R.id.listePeripheriques).adapter = adapter
     }
 
     // Demande au serveur la liste des maisons de l'utilisateur
@@ -56,8 +69,31 @@ class DevicesActivity : AppCompatActivity() {
                     }
                 }
                 findViewById<TextView>(R.id.texteMaison).text = "Maison n°$houseId"
+                loadDevices()
             } else {
                 Toast.makeText(this, "Impossible de récupérer la maison", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    // Demande au serveur la liste des périphériques de la maison
+    private fun loadDevices() {
+        Api().get<DevicesData>(
+            "https://polyhome.lesmoulinsdudev.com/api/houses/$houseId/devices",
+            ::loadDevicesSuccess,
+            token
+        )
+    }
+
+    // Remplace la liste affichée par les périphériques reçus du serveur
+    private fun loadDevicesSuccess(responseCode: Int, devicesData: DevicesData?) {
+        runOnUiThread {
+            if (responseCode == 200 && devicesData != null) {
+                devices.clear()
+                devices.addAll(devicesData.devices)
+                adapter.notifyDataSetChanged()
+            } else {
+                Toast.makeText(this, "Impossible de récupérer les périphériques", Toast.LENGTH_SHORT).show()
             }
         }
     }
