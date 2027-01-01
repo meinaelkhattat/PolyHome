@@ -30,7 +30,8 @@ class DeviceAdapter(
 
     // Remplit une ligne de la liste avec les informations du périphérique
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-        val rowView = inflater.inflate(R.layout.device_list_item, parent, false)
+        // On réutilise la ligne fournie par Android si elle existe, sinon on en crée une
+        val rowView = convertView ?: inflater.inflate(R.layout.device_list_item, parent, false)
         val device = dataSource[position]
 
         rowView.findViewById<TextView>(R.id.texteNomPeripherique).text = device.id
@@ -54,7 +55,8 @@ class DeviceAdapter(
     private fun etat(device: DeviceData): String {
         val opening = device.opening
         if (opening != null) {
-            return "Ouverture : ${opening.toInt()} %"
+            // Le serveur donne l'ouverture entre 0 (fermé) et 1 (ouvert)
+            return "Ouverture : ${(opening * 100).toInt()} %"
         }
         val power = device.power
         if (power != null) {

@@ -11,4 +11,5 @@
     <string name="titre_peripheriques">Mes périphériques</string>
     <string name="bouton_deconnexion">Déconnexion</string>
     <string name="msg_chargement_maison">Chargement de la maison…</string>
+    <string name="bouton_actualiser">Actualiser</string>
 </resources>

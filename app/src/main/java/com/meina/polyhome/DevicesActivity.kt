@@ -76,6 +76,8 @@ class DevicesActivity : AppCompatActivity() {
                 }
                 findViewById<TextView>(R.id.texteMaison).text = "Maison n°$houseId"
                 loadDevices()
+            } else if (responseCode == 403) {
+                sessionExpiree()
             } else {
                 Toast.makeText(this, "Impossible de récupérer la maison", Toast.LENGTH_SHORT).show()
             }
@@ -98,9 +100,12 @@ class DevicesActivity : AppCompatActivity() {
                 devices.clear()
                 devices.addAll(devicesData.devices)
                 adapter.notifyDataSetChanged()
+            } else if (responseCode == 403) {
+                sessionExpiree()
             } else {
                 Toast.makeText(this, "Impossible de récupérer les périphériques", Toast.LENGTH_SHORT).show()
             }
+            afficherMessageListeVide()
         }
     }
 
@@ -150,10 +155,38 @@ class DevicesActivity : AppCompatActivity() {
             if (responseCode == 200) {
                 Toast.makeText(this, "Commande envoyée", Toast.LENGTH_SHORT).show()
                 loadDevices()
+            } else if (responseCode == 403) {
+                sessionExpiree()
             } else {
                 Toast.makeText(this, "La commande n'a pas pu être envoyée", Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    // Affiche un message d'aide quand la maison n'a renvoyé aucun périphérique
+    private fun afficherMessageListeVide() {
+        val texteListeVide = findViewById<TextView>(R.id.texteListeVide)
+        if (devices.isEmpty()) {
+            texteListeVide.text = "Aucun périphérique trouvé. Ouvrez https://polyhome.lesmoulinsdudev.com?houseId=$houseId dans un navigateur, puis appuyez sur Actualiser."
+            texteListeVide.visibility = View.VISIBLE
+        } else {
+            texteListeVide.visibility = View.GONE
+        }
+    }
+
+    // Recharge la liste sans avoir à se reconnecter
+    fun actualiser(view: View) {
+        if (houseId == 0) {
+            loadHouses()
+        } else {
+            loadDevices()
+        }
+    }
+
+    // Le token n'est plus valable : on prévient l'utilisateur puis on le déconnecte
+    private fun sessionExpiree() {
+        Toast.makeText(this, "Session expirée, veuillez vous reconnecter", Toast.LENGTH_LONG).show()
+        deconnexion(findViewById(R.id.boutonDeconnexion))
     }
 
     // Supprime le token enregistré puis revient à l'écran de connexion
