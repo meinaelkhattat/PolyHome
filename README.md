@@ -26,7 +26,12 @@ Elle permet de créer un compte, de se connecter et de piloter les équipements 
 - Déconnexion : le token est supprimé et l'utilisateur revient à l'écran de connexion.
 
 ### Maison et périphériques
-- [À compléter]
+- Récupération de la maison dont l'utilisateur est propriétaire, et affichage de son numéro.
+- Liste des périphériques de la maison avec leur nom, leur type (volet roulant, porte de garage, lumière) et leur état (ouverture en pourcentage, allumé ou éteint).
+- Envoi d'une commande : un appui sur un périphérique affiche ses commandes disponibles (ouvrir, fermer, arrêter, allumer, éteindre). La liste est rechargée après l'envoi.
+- Bouton Actualiser pour recharger la liste sans se reconnecter.
+- Message d'aide quand la liste est vide, avec l'adresse de la maison à ouvrir dans un navigateur.
+- Si le token n'est plus valable (code 403), l'utilisateur est prévenu et revient à l'écran de connexion.
 
 ## Organisation du code
 
@@ -38,9 +43,13 @@ Elle permet de créer un compte, de se connecter et de piloter les équipements 
 | `TokenStorage` | Enregistrement, lecture et suppression du token (DataStore) |
 | `Api` | Envoi des requêtes HTTP vers l'API |
 | `LoginData`, `RegisterData`, `TokenData` | Données envoyées et reçues lors de la connexion et de l'inscription |
-| [À compléter] | |
+| `DeviceAdapter` | Adaptateur de la liste : affiche le nom, le type et l'état de chaque périphérique |
+| `HouseData`, `DeviceData`, `DevicesData`, `CommandData` | Données reçues et envoyées pour la maison, les périphériques et les commandes |
+| `device_list_item.xml` | Layout d'une ligne de la liste des périphériques |
 
 ## Remarque
 
 Pour que la liste des périphériques s'affiche, la maison doit être ouverte dans un navigateur :
 `https://polyhome.lesmoulinsdudev.com?houseId=<houseId>`
+
+Le numéro de la maison (`houseId`) est affiché en haut de l'écran des périphériques.
